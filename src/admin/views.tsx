@@ -99,7 +99,7 @@ export function AdminLayout({ title, children, flash }: { title: string; childre
   )
 }
 
-export function LoginPage({ error }: { error?: boolean }) {
+export function LoginPage({ error, blocked }: { error?: boolean; blocked?: boolean }) {
   return (
     <html lang="is">
       <head>
@@ -114,7 +114,12 @@ export function LoginPage({ error }: { error?: boolean }) {
           <h1>Innskráning í stjórnborð</h1>
           {error && (
             <div class="error-summary" role="alert">
-              <p>Rangt lykilorð. Reyndu aftur.</p>
+              <p>Rangt lykilorð. Reyndu aftur. Eftir 5 rangar tilraunir er lokað á innskráningu í 15 mínútur.</p>
+            </div>
+          )}
+          {blocked && (
+            <div class="error-summary" role="alert">
+              <p>Of margar rangar tilraunir. Innskráning er lokuð í 15 mínútur. Reyndu aftur síðar.</p>
             </div>
           )}
           <form method="post" action="/admin/login" class="stack">

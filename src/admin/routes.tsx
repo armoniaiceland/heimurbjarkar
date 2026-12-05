@@ -54,14 +54,55 @@ const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v)
 
 admin.get('/login', (c) => c.html(<LoginPage />))
 
+/* Lokun eftir rangar tilraunir:
+   - 5 rangar tilraunir frá sama netbili á 15 mínútum loka á það í 15 mínútur.
+   - 30 rangar tilraunir alls á 15 mínútum (t.d. frá mörgum tölvum í einu) loka á alla í 15 mínútur. */
+const LOCK_WINDOW = 15 * 60 * 1000
+const MAX_PER_IP = 5
+const MAX_TOTAL = 30
+
+async function loginBlocked(c: Context<Env>, ip: string) {
+  const since = Date.now() - LOCK_WINDOW
+  const [mine, all] = await c.env.DB.batch([
+    c.env.DB.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND at > ?').bind(ip, since),
+    c.env.DB.prepare('SELECT COUNT(*) AS n FROM login_attempts WHERE at > ?').bind(since),
+  ])
+  const n = (r: D1Result) => (r.results[0] as { n: number }).n
+  return n(mine) >= MAX_PER_IP || n(all) >= MAX_TOTAL
+}
+
+/** Netbil IP-tölu (/24 fyrir IPv4, /64 fyrir IPv6), svo ekki sé hægt að komast hjá lokun með því að skipta um tölu innan sama nets. */
+function ipRange(ip: string) {
+  if (ip.includes('.')) return ip.split('.').slice(0, 3).join('.') + '.0/24'
+  if (ip.includes(':')) {
+    const [head, tail = ''] = ip.split('::')
+    const h = head ? head.split(':') : []
+    const t = tail ? tail.split(':') : []
+    const full = [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t]
+    return full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':') + '::/64'
+  }
+  return 'unknown'
+}
+
 admin.post('/login', async (c) => {
-  const form = await c.req.formData()
+  const ip = ipRange(c.req.header('cf-connecting-ip') || '')
   // Hægja á tilraunum til að giska á lykilorð
   await new Promise((r) => setTimeout(r, 400))
+  if (await loginBlocked(c, ip)) {
+    c.status(429)
+    c.header('retry-after', String(LOCK_WINDOW / 1000))
+    return c.html(<LoginPage blocked />)
+  }
+  const form = await c.req.formData()
   if (await passwordMatches(s(form, 'password'), c.env.ADMIN_PASSWORD)) {
+    await c.env.DB.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run()
     await startSession(c)
     return c.redirect('/admin', 303)
   }
+  await c.env.DB.batch([
+    c.env.DB.prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)').bind(ip, Date.now()),
+    c.env.DB.prepare('DELETE FROM login_attempts WHERE at < ?').bind(Date.now() - 24 * 3600 * 1000),
+  ])
   c.status(401)
   return c.html(<LoginPage error />)
 })

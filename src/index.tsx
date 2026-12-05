@@ -55,6 +55,16 @@ app.use(
 
 serveStatic(app)
 
+/** Tungumál fyrir þann sem kemur á forsíðuna án tungumáls í slóðinni:
+    íslenska fyrir gesti á Íslandi (land frá Cloudflare) og þá sem biðja um íslensku í vafranum,
+    annars enska. */
+function preferredLang(c: { req: { raw: Request; header: (n: string) => string | undefined } }): Lang {
+  if ((c.req.raw.cf as { country?: string } | undefined)?.country === 'IS') return 'is'
+  const al = (c.req.header('accept-language') || '').toLowerCase()
+  if (/(^|,)\s*is(-|;|,|$)/.test(al)) return 'is'
+  return al ? 'en' : DEFAULT_LANG
+}
+
 /* Læsing á meðan vefurinn er í smíðum (stillt á /admin/settings).
    Gestir sjá aðeins síðuna „Í smíðum“; innskráð sjá allan vefinn. */
 const ALWAYS_OPEN = /^\/(admin(\/|$)|media\/|fonts\/|styles\.css$|favicon\.svg$)/
@@ -70,8 +80,7 @@ app.use('*', async (c, next) => {
   c.header('x-robots-tag', 'noindex')
   if (c.req.path === '/robots.txt') return c.text('User-agent: *\nDisallow: /\n')
   const seg = c.req.path.split('/')[1]
-  const al = /\b(is|en)\b/i.exec(c.req.header('accept-language') || '')?.[1]?.toLowerCase()
-  const lang: Lang = isLang(seg) ? seg : al === 'en' ? 'en' : DEFAULT_LANG
+  const lang: Lang = isLang(seg) ? seg : preferredLang(c)
   return c.html(<ComingSoon lang={lang} settings={settings} />)
 })
 
@@ -91,9 +100,8 @@ app.get('/media/*', async (c) => {
 })
 
 app.get('/', (c) => {
-  const al = c.req.header('accept-language') || ''
-  const lang: Lang = /\b(is|en)\b/i.exec(al)?.[1]?.toLowerCase() === 'en' ? 'en' : DEFAULT_LANG
-  return c.redirect(`/${lang}`, 302)
+  c.header('cache-control', 'no-store')
+  return c.redirect(`/${preferredLang(c)}`, 302)
 })
 
 app.get('/robots.txt', (c) => c.text(`User-agent: *\nDisallow: /admin\nSitemap: ${c.env.SITE_URL}/sitemap.xml\n`))

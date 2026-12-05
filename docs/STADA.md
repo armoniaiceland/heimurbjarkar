@@ -43,6 +43,12 @@ Vefurinn er **læstur**. Gestir á heimurbjarkar.is sjá aðeins síðuna „Í 
 - Opnað og læst á `/admin/settings` (hnappurinn „Opna vefinn fyrir öllum“). Geymt sem `site_locked` í töflunni `settings` (migration 0004).
 - Stjórnborðið, myndir (`/media/`), letur og stílsíða eru alltaf opin.
 
+## Innskráning og tungumál (5. desember 2026)
+
+- Lykilorði stjórnborðsins var breytt að ósk Stefáns. Hann þekkir það.
+- **Lokun eftir rangar tilraunir:** 5 rangar tilraunir frá sama netbili (/24 fyrir IPv4, /64 fyrir IPv6) á 15 mínútum loka á það netbil í 15 mínútur. 30 rangar tilraunir alls á 15 mínútum loka á alla. Tilraunir eru geymdar í töflunni `login_attempts` (migration 0005) og eytt eftir sólarhring. Ef einhver læsist úti má hreinsa með `wrangler d1 execute heimurbjarkar --remote --command "DELETE FROM login_attempts"`.
+- **Tungumál eftir landi:** Á heimurbjarkar.is (án /is eða /en) fá gestir á Íslandi íslensku, samkvæmt landi sem Cloudflare greinir. Aðrir fá íslensku ef vafrinn biður um hana, annars ensku. Bein slóð á /is eða /en ræður alltaf.
+
 ## Annað sem bíður
 
 - Mynd af Björk fyrir forsíðuna (sett inn á `/admin/settings`) og fyrstu ferðasögurnar með myndum. Án þeirra er forsíðan hálftóm.
