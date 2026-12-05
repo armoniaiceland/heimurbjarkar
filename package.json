@@ -1,0 +1,24 @@
+{
+  "name": "heimurbjarkar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply heimurbjarkar --local",
+    "db:seed:local": "wrangler d1 execute heimurbjarkar --local --file=./db/seed.sql",
+    "db:migrate:remote": "wrangler d1 migrations apply heimurbjarkar --remote",
+    "db:export": "wrangler d1 export heimurbjarkar --remote --output=./backup.sql"
+  },
+  "dependencies": {
+    "hono": "^4.13.23",
+    "marked": "^18.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.0"
+  }
+}

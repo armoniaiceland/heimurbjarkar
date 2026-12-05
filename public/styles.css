@@ -1,0 +1,945 @@
+/* Heimur Bjarkar: aðgengilegt, létt útlit. Litaskil miðuð við WCAG 2.2 AA. */
+
+:root {
+  --bg: #fbfaf6;
+  --surface: #ffffff;
+  --band: #eef3ee;
+  --ink: #1d2320;
+  --muted: #4b5550;
+  --brand: #2d6a4f;
+  --brand-dark: #1b4332;
+  --brand-tint: #e3efe7;
+  --line: #d9d6cc;
+  --input-line: #6b726e;
+  --focus: #1d2320;
+  --focus-bg: #ffd166;
+  --danger: #a4161a;
+  --warn-bg: #fff4d6;
+  --warn-line: #b7791f;
+  --ok: #1b6b3a;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.04);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+.h3 {
+  line-height: 1.25;
+  margin: 0 0 0.6em;
+  color: var(--ink);
+}
+h1 {
+  font-size: clamp(1.85rem, 1.4rem + 2vw, 2.75rem);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: clamp(1.4rem, 1.2rem + 0.9vw, 1.85rem);
+}
+h3,
+.h3 {
+  font-size: 1.2rem;
+}
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--brand-dark);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+/* Sýnilegur fókus alls staðar */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-bg);
+  border-radius: 4px;
+}
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  background: var(--focus-bg);
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  border-radius: 0 0 8px 8px;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+.container {
+  width: min(1160px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+.narrow {
+  max-width: 760px;
+}
+.section {
+  padding-block: clamp(2rem, 4vw, 3.5rem);
+}
+.muted {
+  color: var(--muted);
+}
+.lead {
+  font-size: 1.2rem;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+/* ---------- Haus og valmynd ---------- */
+
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  flex-wrap: wrap;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+}
+.lang-switch ul,
+.main-nav ul,
+.admin-nav,
+.footer-inner ul,
+.tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.lang-switch a,
+.lang-switch span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+.lang-switch span[aria-current] {
+  background: var(--brand-tint);
+  font-weight: 700;
+}
+.main-nav {
+  border-top: 1px solid var(--line);
+}
+.main-nav ul.container {
+  margin-inline: auto;
+}
+.main-nav a,
+.admin-nav a,
+.admin-nav .btn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.main-nav a:hover {
+  border-bottom-color: var(--line);
+}
+.main-nav a[aria-current='page'] {
+  border-bottom-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+/* ---------- Hnappar og form ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-dark);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--brand-tint);
+}
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+.btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.btn-danger:hover {
+  background: #fde8e8;
+}
+.btn-link {
+  background: none;
+  border: 0;
+  padding: 0.5rem;
+  color: var(--brand-dark);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.stack > * + * {
+  margin-top: 1.25rem;
+}
+.field label,
+legend {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.help {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: -0.15rem 0 0.4rem;
+}
+input[type='text'],
+input[type='search'],
+input[type='email'],
+input[type='url'],
+input[type='tel'],
+input[type='number'],
+input[type='date'],
+input[type='password'],
+input:not([type]),
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--input-line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+input[type='file'] {
+  font: inherit;
+  padding: 0.5rem 0;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+}
+.check-row input,
+.radio-inline input {
+  width: 24px;
+  height: 24px;
+  margin: 0.15rem 0 0;
+  flex: none;
+  accent-color: var(--brand);
+}
+.check-row label {
+  font-weight: 400;
+  margin: 0;
+}
+.radio-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+.radio-inline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.radio-inline label {
+  font-weight: 400;
+}
+.req {
+  font-weight: 400;
+  color: var(--muted);
+}
+.has-error input,
+.has-error textarea {
+  border-color: var(--danger);
+}
+.field-error {
+  color: var(--danger);
+  font-weight: 700;
+  margin: 0 0 0.35rem;
+}
+.consent {
+  flex-wrap: wrap;
+}
+.consent .field-error {
+  flex-basis: 100%;
+}
+.error-summary {
+  border: 3px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  background: var(--surface);
+}
+.error-summary a {
+  color: var(--danger);
+  font-weight: 700;
+}
+.success-box {
+  border: 3px solid var(--ok);
+  border-radius: var(--radius);
+  background: var(--brand-tint);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.success-box p:last-child {
+  margin: 0;
+}
+/* Ruslpóstgildra */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.two-col {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 720px) {
+  .two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Forsíða ---------- */
+
+.hero {
+  background: linear-gradient(180deg, var(--band), var(--bg));
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+  border-bottom: 1px solid var(--line);
+}
+.hero h1 {
+  max-width: 18ch;
+}
+.hero-search {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1rem;
+  background: var(--surface);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+@media (min-width: 860px) {
+  .hero-search {
+    grid-template-columns: repeat(3, 1fr) auto;
+    align-items: end;
+  }
+}
+.category-grid,
+.how-grid,
+.card-grid,
+.result-list,
+.gallery,
+.stat-grid,
+.photo-admin,
+.facts,
+.location-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.category-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.category-tile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 88px;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+.category-tile:hover {
+  border-color: var(--brand);
+}
+.category-count {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.95rem;
+}
+.band {
+  background: var(--band);
+}
+.how-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 760px) {
+  .how-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.how-grid li {
+  background: var(--surface);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+}
+.cta-box {
+  background: var(--brand-dark);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.cta-box h2 {
+  color: #fff;
+}
+.cta-box .btn-primary {
+  background: #fff;
+  color: var(--brand-dark);
+  border-color: #fff;
+}
+
+/* ---------- Spjöld ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-body {
+  padding: 1.25rem;
+}
+.card-img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.card-title {
+  font-size: 1.2rem;
+  margin-bottom: 0.25rem;
+}
+.card-meta,
+.card-verified {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+.card-verified {
+  margin: 0.75rem 0 0;
+}
+.card-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.facts li {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* ---------- Leit ---------- */
+
+@media (min-width: 900px) {
+  .jump-results {
+    display: none;
+  }
+}
+
+.search-layout {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 900px) {
+  .search-layout {
+    grid-template-columns: 320px 1fr;
+    align-items: start;
+  }
+}
+.filters {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+.filters > * + * {
+  margin-top: 1.1rem;
+}
+.filters fieldset legend {
+  font-size: 1rem;
+}
+.result-list {
+  display: grid;
+  gap: 1rem;
+}
+.result-list .place-card {
+  display: grid;
+}
+@media (min-width: 640px) {
+  .result-list .place-card:has(.card-img) {
+    grid-template-columns: 220px 1fr;
+  }
+  .result-list .card-img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+.empty {
+  background: var(--surface);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  border: 1px dashed var(--input-line);
+}
+
+/* ---------- Staður ---------- */
+
+.breadcrumb {
+  margin-bottom: 1rem;
+}
+.place-meta {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+.verified-box {
+  border-left: 6px solid var(--ok);
+  background: var(--brand-tint);
+  padding: 0.85rem 1.1rem;
+  border-radius: 0 8px 8px 0;
+  margin: 1.25rem 0 1.5rem;
+}
+.verified-box.stale {
+  border-left-color: var(--warn-line);
+  background: var(--warn-bg);
+}
+.verified-box p {
+  margin: 0.2rem 0;
+}
+.place-grid {
+  display: grid;
+  gap: 2rem;
+  margin-block: 2rem;
+}
+@media (min-width: 900px) {
+  .place-grid {
+    grid-template-columns: 1fr 320px;
+    align-items: start;
+  }
+}
+.feature-group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+.feature-group h3 {
+  margin-bottom: 0.4rem;
+}
+.feature-group dl {
+  margin: 0;
+}
+.feature-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+.feature-row:first-child {
+  border-top: 0;
+}
+.feature-row dt {
+  font-weight: 400;
+}
+.feature-row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.feature-row dd.yes {
+  color: var(--ok);
+}
+.feature-row dd.no {
+  color: var(--danger);
+}
+.feature-row .mark {
+  margin-right: 0.35rem;
+}
+.feature-row .note {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.place-aside > * + * {
+  margin-top: 1.25rem;
+}
+.contact {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+.contact div + div {
+  margin-top: 0.75rem;
+}
+.contact dt {
+  font-weight: 700;
+}
+.contact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-box {
+  background: var(--band);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+.gallery {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.gallery figure {
+  margin: 0;
+}
+.gallery img {
+  border-radius: 8px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.gallery figcaption {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+/* ---------- Texti ---------- */
+
+.prose {
+  max-width: 68ch;
+}
+.prose img {
+  border-radius: 8px;
+  margin-block: 1rem;
+}
+.story-cover {
+  margin: 1.5rem 0;
+}
+.story-cover img {
+  border-radius: var(--radius);
+}
+
+/* ---------- Fótur ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  margin-top: 2rem;
+}
+.footer-inner {
+  padding-block: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.footer-inner p {
+  margin: 0;
+}
+.footer-inner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.6rem;
+}
+
+/* ---------- Stjórnborð ---------- */
+
+.admin .site-header {
+  background: var(--brand-dark);
+}
+.admin .brand,
+.admin .admin-nav a,
+.admin .admin-nav .btn-link {
+  color: #fff;
+}
+.admin-nav form {
+  margin: 0;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.table th {
+  background: var(--band);
+}
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--band);
+}
+.badge-published,
+.badge-done {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+}
+.badge-draft,
+.badge-new {
+  background: var(--warn-bg);
+  color: #6b4500;
+}
+.stat-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  margin-bottom: 1.5rem;
+}
+.stat-grid a {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.stat-num {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+}
+.tabs {
+  margin-bottom: 1rem;
+}
+.tabs a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  text-decoration: none;
+  color: var(--ink);
+}
+.tabs a[aria-current='page'] {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+  font-weight: 700;
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+.inline-form .field {
+  min-width: 200px;
+}
+.lang-fields {
+  border-left: 4px solid var(--brand-tint);
+  padding-left: 1rem;
+}
+.lang-fields .field + .field {
+  margin-top: 0.75rem;
+}
+.lang-fields .field label {
+  font-weight: 400;
+  color: var(--muted);
+}
+.feature-fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.feature-fieldset > legend {
+  font-size: 1.1rem;
+  float: left;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+.feature-fieldset > * + * {
+  margin-top: 1rem;
+}
+.feature-fieldset > legend + * {
+  clear: both;
+}
+.bool-field legend {
+  font-weight: 600;
+}
+.field-number input {
+  max-width: 12rem;
+}
+.message-box {
+  white-space: pre-wrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.photo-admin {
+  display: grid;
+  gap: 1.5rem;
+}
+.photo-admin li {
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+@media (min-width: 720px) {
+  .photo-admin li {
+    grid-template-columns: 220px 1fr;
+  }
+}
+.photo-admin img {
+  border-radius: 8px;
+}
+.danger-zone {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.admin .card + .card,
+.admin form + section,
+.admin section + form {
+  margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .btn,
+  .facts li,
+  .badge,
+  .category-count {
+    border: 1px solid CanvasText;
+  }
+}
