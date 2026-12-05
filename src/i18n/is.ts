@@ -160,4 +160,13 @@ export const is = {
     seeStories: 'Ferðasögur',
     seePlaces: 'Staðir',
   },
+  comingSoon: {
+    kicker: 'Í smíðum',
+    title: 'Heimur Bjarkar opnar bráðum',
+    text: 'Hér verða ferðasögur Bjarkar og nákvæmar upplýsingar um aðgengi að hótelum, veitingastöðum, söfnum og afþreyingu um allan heim: þrep, hurðir, salerni, samgöngur og allt hitt sem skiptir máli þegar lagt er af stað.',
+    text2: 'Vefurinn er í smíðum og opnar fljótlega.',
+    follow: 'Fylgstu með',
+    previewBanner: 'Forskoðun: vefurinn er læstur og gestir sjá aðeins síðuna „Í smíðum“.',
+    previewManage: 'Breyta',
+  },
 }

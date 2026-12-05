@@ -11,7 +11,7 @@ export type Bindings = {
   RESEND_API_KEY?: string
 }
 
-export type Env = { Bindings: Bindings; Variables: { lang: Lang } }
+export type Env = { Bindings: Bindings; Variables: { lang: Lang; preview?: boolean } }
 
 export type Country = { code: string; name_json: string }
 export type City = { id: number; country_code: string; slug: string; name_json: string }

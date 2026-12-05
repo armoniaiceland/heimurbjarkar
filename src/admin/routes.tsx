@@ -452,6 +452,12 @@ admin.post('/settings', async (c) => {
   return c.redirect('/admin/settings?saved=1', 303)
 })
 
+admin.post('/settings/lock', async (c) => {
+  const form = await c.req.formData()
+  await setSetting(c, 'site_locked', s(form, 'locked') === '1' ? '1' : '0').run()
+  return c.redirect('/admin/settings?saved=1', 303)
+})
+
 const PORTRAIT_EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' }
 
 admin.post('/settings/portrait', async (c) => {

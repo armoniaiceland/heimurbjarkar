@@ -916,6 +916,25 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       <h1>Forsíða og Björk</h1>
       <p class="lead">Mynd af þér, textinn efst á forsíðunni, stutta kynningin og tenglar á samfélagsmiðla.</p>
 
+      <section class="card card-body stack lock-box" aria-labelledby="lock-h">
+        <h2 id="lock-h">Læsing á meðan vefurinn er í smíðum</h2>
+        {settings.site_locked === '1' ? (
+          <p>
+            <strong>Vefurinn er læstur.</strong> Gestir sjá aðeins síðuna „Í smíðum“. Þú sérð allan vefinn á meðan þú ert skráð(ur) inn.
+          </p>
+        ) : (
+          <p>
+            <strong>Vefurinn er opinn</strong> öllum.
+          </p>
+        )}
+        <form method="post" action="/admin/settings/lock">
+          <input type="hidden" name="locked" value={settings.site_locked === '1' ? '0' : '1'} />
+          <button class={settings.site_locked === '1' ? 'btn btn-primary' : 'btn'} type="submit">
+            {settings.site_locked === '1' ? 'Opna vefinn fyrir öllum' : 'Læsa vefnum'}
+          </button>
+        </form>
+      </section>
+
       <section class="card card-body stack" aria-labelledby="portrait-h">
         <h2 id="portrait-h">Mynd af Björk</h2>
         <p class="help">Birtist á forsíðunni, í kynningunni og neðst á öllum síðum. Best er skammsnið (hærri en breiðari), að minnsta kosti 1000 px á hæð.</p>

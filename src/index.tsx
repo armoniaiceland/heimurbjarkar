@@ -33,6 +33,8 @@ import { SUBMISSION_KINDS, SubmitPage, ThanksPage, type SubmitValues } from './v
 import { admin } from './admin/routes'
 import { notifyNewSubmission } from './mail'
 import { serveStatic } from './static'
+import { ComingSoon } from './views/coming-soon'
+import { isAdmin } from './admin/auth'
 
 const app = new Hono<Env>()
 
@@ -52,6 +54,27 @@ app.use(
 )
 
 serveStatic(app)
+
+/* Læsing á meðan vefurinn er í smíðum (stillt á /admin/settings).
+   Gestir sjá aðeins síðuna „Í smíðum“; innskráð sjá allan vefinn. */
+const ALWAYS_OPEN = /^\/(admin(\/|$)|media\/|fonts\/|styles\.css$|favicon\.svg$)/
+app.use('*', async (c, next) => {
+  if (ALWAYS_OPEN.test(c.req.path)) return next()
+  const settings = await getSettings(c.env.DB)
+  if (settings.site_locked !== '1') return next()
+  if (await isAdmin(c)) {
+    c.set('preview', true)
+    return next()
+  }
+  c.header('cache-control', 'no-store')
+  c.header('x-robots-tag', 'noindex')
+  if (c.req.path === '/robots.txt') return c.text('User-agent: *\nDisallow: /\n')
+  const seg = c.req.path.split('/')[1]
+  const al = /\b(is|en)\b/i.exec(c.req.header('accept-language') || '')?.[1]?.toLowerCase()
+  const lang: Lang = isLang(seg) ? seg : al === 'en' ? 'en' : DEFAULT_LANG
+  return c.html(<ComingSoon lang={lang} settings={settings} />)
+})
+
 app.route('/admin', admin)
 
 /* Myndir sem hafa verið samþykktar til birtingar (forskeyti public/) */
@@ -110,7 +133,7 @@ const page = async (
 ) => {
   const settings = opts.settings ?? (await getSettings(c.env.DB))
   return c.html(
-    <Layout lang={c.get('lang')} path={path} siteUrl={c.env.SITE_URL} {...opts} settings={settings}>
+    <Layout lang={c.get('lang')} path={path} siteUrl={c.env.SITE_URL} {...opts} settings={settings} preview={c.get('preview')}>
       {node}
     </Layout>,
   )

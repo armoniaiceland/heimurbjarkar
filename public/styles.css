@@ -1716,3 +1716,96 @@ main:has(> .mission:last-child) + .site-footer {
 .settings-portrait {
   border-radius: var(--radius);
 }
+
+/* ---------- Læstur vefur: „Í smíðum“ ---------- */
+
+.preview-banner {
+  background: var(--sun);
+  color: var(--night);
+  font-weight: 600;
+}
+.preview-banner p {
+  margin: 0;
+  padding-block: 0.6rem;
+}
+.preview-banner a {
+  color: var(--night);
+}
+.soon {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(50rem 30rem at 15% 110%, rgb(11 97 112 / 0.7), transparent 70%),
+    radial-gradient(40rem 25rem at 90% -10%, rgb(244 201 93 / 0.18), transparent 70%),
+    var(--night);
+  color: #e6f0f0;
+}
+.soon :focus-visible {
+  outline-color: #fff;
+}
+.soon-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1.25rem;
+}
+.soon .lang-switch a,
+.soon .lang-switch span {
+  color: #fff;
+}
+.soon .lang-switch span[aria-current] {
+  background: rgb(255 255 255 / 0.16);
+}
+.soon-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1.25rem 4rem;
+}
+.soon-card {
+  max-width: 640px;
+  text-align: center;
+}
+.soon-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 2rem;
+}
+.soon .brand-name {
+  color: #fff;
+}
+.soon-portrait {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 1.5rem;
+  border: 4px solid var(--sun);
+}
+.soon h1 {
+  color: #fff;
+  font-size: clamp(2.3rem, 1.6rem + 3vw, 3.8rem);
+}
+.soon-main p {
+  font-size: 1.15rem;
+}
+.soon-follow {
+  color: #fff;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 2rem;
+}
+.soon .social {
+  justify-content: center;
+}
+.soon .social a {
+  color: #fff;
+}
+.soon .social a:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.lock-box {
+  border-left: 6px solid var(--sun);
+}

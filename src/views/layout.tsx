@@ -15,6 +15,8 @@ type LayoutProps = {
   current?: 'home' | 'search' | 'stories' | 'destinations' | 'submit' | 'business' | 'about'
   siteUrl: string
   settings: Settings
+  /** Innskráð(ur) að skoða læstan vef */
+  preview?: boolean
   children: Child
 }
 
@@ -60,7 +62,7 @@ export function SocialLinks({ settings, class: cls = 'social' }: { settings: Set
   )
 }
 
-export function Layout({ lang, title, description, path, current, siteUrl, settings, children }: LayoutProps) {
+export function Layout({ lang, title, description, path, current, siteUrl, settings, preview, children }: LayoutProps) {
   const t = dict(lang)
   const fullTitle = title ? `${title} | ${t.siteName}` : `${t.siteName}: ${t.tagline}`
   const nav: [NonNullable<LayoutProps['current']>, string, string][] = [
@@ -94,6 +96,13 @@ export function Layout({ lang, title, description, path, current, siteUrl, setti
           {t.skipToContent}
         </a>
         <header class="site-header">
+          {preview && (
+            <div class="preview-banner" role="note">
+              <p class="container">
+                {t.comingSoon.previewBanner} <a href="/admin/settings">{t.comingSoon.previewManage}</a>
+              </p>
+            </div>
+          )}
           <div class="topbar">
             <div class="container topbar-inner">
               <p class="topbar-tagline">{t.tagline}</p>

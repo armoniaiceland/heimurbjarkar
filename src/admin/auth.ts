@@ -23,18 +23,26 @@ export async function startSession(c: Context<Env>) {
     httpOnly: true,
     secure: new URL(c.req.url).protocol === 'https:',
     sameSite: 'Strict',
-    path: '/admin',
+    // Gild á öllum vefnum svo innskráð geti forskoðað læstan vef
+    path: '/',
     maxAge: MAX_AGE,
   })
 }
 
 export function endSession(c: Context<Env>) {
+  deleteCookie(c, COOKIE, { path: '/' })
   deleteCookie(c, COOKIE, { path: '/admin' })
+}
+
+/** Er notandinn skráður inn í stjórnborðið? */
+export async function isAdmin(c: Context<Env>) {
+  if (!c.env.SESSION_SECRET) return false
+  const v = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)
+  return !!v && Number(v) >= Date.now()
 }
 
 export async function requireAdmin(c: Context<Env>, next: Next) {
   if (!c.env.SESSION_SECRET || !c.env.ADMIN_PASSWORD) return c.text('Stjórnborð er ekki uppsett (vantar leyndarmál).', 503)
-  const v = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE)
-  if (!v || Number(v) < Date.now()) return c.redirect('/admin/login', 302)
+  if (!(await isAdmin(c))) return c.redirect('/admin/login', 302)
   await next()
 }

@@ -162,4 +162,13 @@ export const en: typeof is = {
     seeStories: 'Stories',
     seePlaces: 'Places',
   },
+  comingSoon: {
+    kicker: 'Coming soon',
+    title: 'Heimur Bjarkar is opening soon',
+    text: 'This will be the home of Björk’s travel stories and detailed accessibility information about hotels, restaurants, museums and activities around the world: steps, doors, toilets, transport and everything else that matters before you set off.',
+    text2: 'The site is under construction and will open shortly.',
+    follow: 'Follow along',
+    previewBanner: 'Preview: the site is locked and visitors only see the “Coming soon” page.',
+    previewManage: 'Change',
+  },
 }

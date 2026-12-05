@@ -35,6 +35,14 @@ Vefnum var breytt að ósk Stefáns í anda curbfreewithcorylee.com, wheelchairt
 
 Textinn efst á forsíðunni og stutta kynningin eru drög sem Björk þarf að fara yfir og breyta á `/admin/settings`.
 
+## Læsing á meðan vefurinn er í smíðum (5. desember 2026)
+
+Vefurinn er **læstur**. Gestir á heimurbjarkar.is sjá aðeins síðuna „Í smíðum“ (á íslensku og ensku) með stuttri lýsingu, mynd af Björk ef hún er komin og tenglum á samfélagsmiðla. Síðan er merkt `noindex` og `robots.txt` bannar leitarvélum að skrá vefinn.
+
+- Þau sem eru skráð inn í stjórnborðið sjá allan vefinn, með gulri forskoðunarlínu efst.
+- Opnað og læst á `/admin/settings` (hnappurinn „Opna vefinn fyrir öllum“). Geymt sem `site_locked` í töflunni `settings` (migration 0004).
+- Stjórnborðið, myndir (`/media/`), letur og stílsíða eru alltaf opin.
+
 ## Annað sem bíður
 
 - Mynd af Björk fyrir forsíðuna (sett inn á `/admin/settings`) og fyrstu ferðasögurnar með myndum. Án þeirra er forsíðan hálftóm.

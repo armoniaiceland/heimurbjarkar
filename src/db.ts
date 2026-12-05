@@ -198,6 +198,8 @@ export type Settings = {
   instagram_url: string
   facebook_url: string
   youtube_url: string
+  /** '1' ef vefurinn er læstur og gestir sjá aðeins síðuna „Í smíðum“ */
+  site_locked: string
 }
 
 export const SETTING_KEYS: (keyof Settings)[] = [
@@ -209,6 +211,7 @@ export const SETTING_KEYS: (keyof Settings)[] = [
   'instagram_url',
   'facebook_url',
   'youtube_url',
+  'site_locked',
 ]
 
 export async function getSettings(db: D1Database): Promise<Settings> {
