@@ -5,6 +5,9 @@ import { DEFAULT_LANG, dict, isLang, tr, type Lang } from './i18n'
 import type { Env } from './types'
 import {
   getPage,
+  getSettings,
+  listDestinations,
+  type Settings,
   getPhotos,
   getPlace,
   getPlaceFeatures,
@@ -17,6 +20,7 @@ import {
 import { Layout } from './views/layout'
 import {
   BusinessPage,
+  DestinationsPage,
   HomePage,
   NotFound,
   PlacePage,
@@ -76,7 +80,7 @@ app.get('/sitemap.xml', async (c) => {
     c.env.DB.prepare(`SELECT slug, updated_at FROM places WHERE status='published'`),
     c.env.DB.prepare(`SELECT slug, updated_at FROM stories WHERE status='published'`),
   ])
-  const paths = ['', '/places', '/stories', '/submit', '/business', '/about']
+  const paths = ['', '/places', '/stories', '/destinations', '/submit', '/business', '/about']
     .concat((places.results as { slug: string }[]).map((p) => `/places/${p.slug}`))
     .concat((stories.results as { slug: string }[]).map((s) => `/stories/${s.slug}`))
   const urls = paths
@@ -98,25 +102,39 @@ site.use('*', async (c, next) => {
   await next()
 })
 
-const page = (c: any, path: string, node: any, opts: { title?: string; description?: string; current?: any } = {}) =>
-  c.html(
-    <Layout lang={c.get('lang')} path={path} siteUrl={c.env.SITE_URL} {...opts}>
+const page = async (
+  c: any,
+  path: string,
+  node: any,
+  opts: { title?: string; description?: string; current?: any; settings?: Settings } = {},
+) => {
+  const settings = opts.settings ?? (await getSettings(c.env.DB))
+  return c.html(
+    <Layout lang={c.get('lang')} path={path} siteUrl={c.env.SITE_URL} {...opts} settings={settings}>
       {node}
     </Layout>,
   )
+}
 
 site.get('/', async (c) => {
   const lang = c.get('lang')
-  const [ref, stories, counts] = await Promise.all([
+  const [ref, stories, counts, destinations, settings] = await Promise.all([
     loadReference(c.env.DB),
-    listStories(c.env.DB, false, 3),
+    listStories(c.env.DB, false, 9),
     c.env.DB.prepare(`SELECT category_slug, COUNT(*) AS n FROM places WHERE status='published' GROUP BY category_slug`).all<{
       category_slug: string
       n: number
     }>(),
+    listDestinations(c.env.DB),
+    getSettings(c.env.DB),
   ])
   const countMap = Object.fromEntries(counts.results.map((r) => [r.category_slug, r.n]))
-  return page(c, '', <HomePage lang={lang} refs={ref} stories={stories} counts={countMap} />, { current: 'home' })
+  return page(
+    c,
+    '',
+    <HomePage lang={lang} refs={ref} stories={stories} counts={countMap} destinations={destinations} settings={settings} />,
+    { current: 'home', settings },
+  )
 })
 
 site.get('/places', async (c) => {
@@ -154,10 +172,29 @@ site.get('/places/:slug', async (c) => {
 
 site.get('/stories', async (c) => {
   const lang = c.get('lang')
-  const stories = await listStories(c.env.DB)
-  return page(c, '/stories', <StoriesPage lang={lang} stories={stories} />, {
-    title: dict(lang).stories.title,
-    current: 'stories',
+  const code = (c.req.query('country') || '').toUpperCase()
+  const country = code
+    ? await c.env.DB.prepare('SELECT code, name_json FROM countries WHERE code = ?').bind(code).first<{ code: string; name_json: string }>()
+    : null
+  const stories = await listStories(c.env.DB, false, 100, country?.code)
+  const countryName = country ? tr(country.name_json, lang) : undefined
+  return page(
+    c,
+    '/stories' + (country ? `?country=${country.code}` : ''),
+    <StoriesPage lang={lang} stories={stories} countryName={countryName} />,
+    {
+      title: countryName ? `${dict(lang).stories.filteredBy} ${countryName}` : dict(lang).stories.title,
+      current: 'stories',
+    },
+  )
+})
+
+site.get('/destinations', async (c) => {
+  const lang = c.get('lang')
+  const destinations = await listDestinations(c.env.DB)
+  return page(c, '/destinations', <DestinationsPage lang={lang} destinations={destinations} />, {
+    title: dict(lang).destinations.title,
+    current: 'destinations',
   })
 })
 
@@ -307,11 +344,11 @@ app.notFound((c) => {
   const seg = c.req.path.split('/')[1]
   const lang: Lang = isLang(seg) ? seg : DEFAULT_LANG
   c.status(404)
-  return c.html(
-    <Layout lang={lang} path="" siteUrl={c.env.SITE_URL} title="404">
+  return getSettings(c.env.DB).then((settings) => c.html(
+    <Layout lang={lang} path="" siteUrl={c.env.SITE_URL} title="404" settings={settings}>
       <NotFound lang={lang} />
     </Layout>,
-  )
+  ))
 })
 
 app.onError((err, c) => {

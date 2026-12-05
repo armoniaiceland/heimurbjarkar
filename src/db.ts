@@ -127,17 +127,95 @@ export async function getPhotos(db: D1Database, by: 'place_id' | 'story_id', id:
   return res.results
 }
 
-export async function listStories(db: D1Database, includeDrafts = false, limit = 100) {
+export type StoryRow = Story & {
+  cover_key: string | null
+  cover_alt_json: string | null
+  city_name_json: string | null
+  country_code: string | null
+  country_name_json: string | null
+}
+
+export async function listStories(db: D1Database, includeDrafts = false, limit = 100, country?: string) {
+  const where: string[] = []
+  const binds: (string | number)[] = []
+  if (!includeDrafts) where.push(`s.status = 'published'`)
+  if (country) {
+    where.push('c.country_code = ?')
+    binds.push(country)
+  }
   const res = await db
     .prepare(
       `SELECT s.*, (SELECT r2_key FROM photos ph WHERE ph.story_id = s.id ORDER BY sort, id LIMIT 1) AS cover_key,
-              (SELECT alt_json FROM photos ph WHERE ph.story_id = s.id ORDER BY sort, id LIMIT 1) AS cover_alt_json
-       FROM stories s ${includeDrafts ? '' : `WHERE s.status = 'published'`}
+              (SELECT alt_json FROM photos ph WHERE ph.story_id = s.id ORDER BY sort, id LIMIT 1) AS cover_alt_json,
+              c.name_json AS city_name_json, c.country_code, co.name_json AS country_name_json
+       FROM stories s
+       LEFT JOIN cities c ON c.id = s.city_id
+       LEFT JOIN countries co ON co.code = c.country_code
+       ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
        ORDER BY COALESCE(s.published_at, s.created_at) DESC LIMIT ?`,
     )
-    .bind(limit)
-    .all<Story & { cover_key: string | null; cover_alt_json: string | null }>()
+    .bind(...binds, limit)
+    .all<StoryRow>()
   return res.results
+}
+
+export type Destination = {
+  code: string
+  name_json: string
+  stories: number
+  places: number
+  cities: { slug: string; name_json: string; stories: number; places: number }[]
+}
+
+/** Lönd og borgir sem hafa birtar ferðasögur eða staði, með fjölda. */
+export async function listDestinations(db: D1Database): Promise<Destination[]> {
+  const res = await db
+    .prepare(
+      `SELECT co.code, co.name_json AS country_name_json, c.slug, c.name_json AS city_name_json,
+              (SELECT COUNT(*) FROM stories s WHERE s.city_id = c.id AND s.status = 'published') AS stories,
+              (SELECT COUNT(*) FROM places p WHERE p.city_id = c.id AND p.status = 'published') AS places
+       FROM cities c JOIN countries co ON co.code = c.country_code`,
+    )
+    .all<{ code: string; country_name_json: string; slug: string; city_name_json: string; stories: number; places: number }>()
+  const map = new Map<string, Destination>()
+  for (const r of res.results) {
+    if (!r.stories && !r.places) continue
+    let d = map.get(r.code)
+    if (!d) map.set(r.code, (d = { code: r.code, name_json: r.country_name_json, stories: 0, places: 0, cities: [] }))
+    d.stories += r.stories
+    d.places += r.places
+    d.cities.push({ slug: r.slug, name_json: r.city_name_json, stories: r.stories, places: r.places })
+  }
+  return [...map.values()]
+}
+
+export type Settings = {
+  portrait_key: string
+  portrait_alt_json: string
+  hero_title_json: string
+  hero_text_json: string
+  bio_json: string
+  instagram_url: string
+  facebook_url: string
+  youtube_url: string
+}
+
+export const SETTING_KEYS: (keyof Settings)[] = [
+  'portrait_key',
+  'portrait_alt_json',
+  'hero_title_json',
+  'hero_text_json',
+  'bio_json',
+  'instagram_url',
+  'facebook_url',
+  'youtube_url',
+]
+
+export async function getSettings(db: D1Database): Promise<Settings> {
+  const res = await db.prepare('SELECT key, value FROM settings').all<{ key: string; value: string }>()
+  const out = Object.fromEntries(SETTING_KEYS.map((k) => [k, ''])) as Settings
+  for (const r of res.results) if ((SETTING_KEYS as string[]).includes(r.key)) out[r.key as keyof Settings] = r.value
+  return out
 }
 
 export async function getStory(db: D1Database, slug: string, includeDrafts = false) {

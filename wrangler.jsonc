@@ -5,7 +5,10 @@
   "main": "src/index.tsx",
   "compatibility_date": "2026-11-01",
   // styles.css og favicon.svg eru bakaðar inn í Workerinn (sjá src/static.ts)
-  "rules": [{ "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true }],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.woff2"], "fallthrough": true }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

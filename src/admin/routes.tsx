@@ -3,7 +3,7 @@ import { csrf } from 'hono/csrf'
 import type { Child } from 'hono/jsx'
 import { LANGS } from '../i18n'
 import type { Env, Page, Story, Submission } from '../types'
-import { getPhotos, getPlaceById, getPlaceFeatures, loadReference, searchPlaces, uniqueSlug } from '../db'
+import { getPhotos, getSettings, getPlaceById, getPlaceFeatures, loadReference, searchPlaces, uniqueSlug } from '../db'
 import { endSession, passwordMatches, requireAdmin, startSession } from './auth'
 import {
   AdminLayout,
@@ -14,6 +14,7 @@ import {
   PagesList,
   PlaceForm,
   PlaceList,
+  SettingsForm,
   StoryForm,
   StoryList,
   SubmissionDetail,
@@ -428,3 +429,47 @@ admin.post('/pages/:slug', async (c) => {
   return c.redirect(`/admin/pages/${c.req.param('slug')}?saved=1`, 303)
 })
 
+
+/* ---------- Stillingar ---------- */
+
+const setSetting = (c: Context<Env>, key: string, value: string) =>
+  c.env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(key, value)
+
+admin.get('/settings', async (c) => render(c, 'Forsíða og Björk', <SettingsForm settings={await getSettings(c.env.DB)} />))
+
+admin.post('/settings', async (c) => {
+  const form = await c.req.formData()
+  const url = (k: string) => (/^https:\/\/[^\s"<>]+$/.test(s(form, k)) ? s(form, k) : '')
+  await c.env.DB.batch([
+    setSetting(c, 'portrait_alt_json', langJson(form, 'portrait_alt')),
+    setSetting(c, 'hero_title_json', langJson(form, 'hero_title')),
+    setSetting(c, 'hero_text_json', langJson(form, 'hero_text')),
+    setSetting(c, 'bio_json', langJson(form, 'bio')),
+    setSetting(c, 'instagram_url', url('instagram_url')),
+    setSetting(c, 'facebook_url', url('facebook_url')),
+    setSetting(c, 'youtube_url', url('youtube_url')),
+  ])
+  return c.redirect('/admin/settings?saved=1', 303)
+})
+
+const PORTRAIT_EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' }
+
+admin.post('/settings/portrait', async (c) => {
+  const form = await c.req.formData()
+  const f = form.get('portrait')
+  if (!(f instanceof File) || !f.size || !PORTRAIT_EXT[f.type] || f.size > 20 * 1024 * 1024) return c.redirect('/admin/settings', 303)
+  const old = (await getSettings(c.env.DB)).portrait_key
+  // Nýtt nafn í hvert sinn, því myndir eru geymdar í skyndiminni í heilt ár
+  const key = `public/site/portrait-${crypto.randomUUID()}.${PORTRAIT_EXT[f.type]}`
+  await c.env.MEDIA.put(key, f.stream(), { httpMetadata: { contentType: f.type } })
+  await setSetting(c, 'portrait_key', key).run()
+  if (old) await c.env.MEDIA.delete(old)
+  return c.redirect('/admin/settings?saved=1', 303)
+})
+
+admin.post('/settings/portrait/delete', async (c) => {
+  const old = (await getSettings(c.env.DB)).portrait_key
+  if (old) await c.env.MEDIA.delete(old)
+  await setSetting(c, 'portrait_key', '').run()
+  return c.redirect('/admin/settings?saved=1', 303)
+})

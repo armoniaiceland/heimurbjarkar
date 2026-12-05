@@ -1,6 +1,6 @@
 import type { Child } from 'hono/jsx'
 import { LANGS, LANG_NAMES, formatDate, tr } from '../i18n'
-import type { Reference } from '../db'
+import type { Reference, Settings } from '../db'
 import type { City, Country, Page, Photo, PlaceFeature, PlaceRow, Story, Submission } from '../types'
 import { photoUrl } from '../util'
 
@@ -66,6 +66,9 @@ export function AdminLayout({ title, children, flash }: { title: string; childre
                 </li>
                 <li>
                   <a href="/admin/pages">Síður</a>
+                </li>
+                <li>
+                  <a href="/admin/settings">Forsíða og Björk</a>
                 </li>
                 <li>
                   <a href="/is" target="_blank" rel="noopener">
@@ -898,6 +901,74 @@ export function PageForm({ page }: { page: Page }) {
         <div class="actions">
           <button class="btn btn-primary" type="submit">
             Vista síðu
+          </button>
+        </div>
+      </form>
+    </>
+  )
+}
+
+/* ---------- Stillingar: forsíða, mynd af Björk, samfélagsmiðlar ---------- */
+
+export function SettingsForm({ settings }: { settings: Settings }) {
+  return (
+    <>
+      <h1>Forsíða og Björk</h1>
+      <p class="lead">Mynd af þér, textinn efst á forsíðunni, stutta kynningin og tenglar á samfélagsmiðla.</p>
+
+      <section class="card card-body stack" aria-labelledby="portrait-h">
+        <h2 id="portrait-h">Mynd af Björk</h2>
+        <p class="help">Birtist á forsíðunni, í kynningunni og neðst á öllum síðum. Best er skammsnið (hærri en breiðari), að minnsta kosti 1000 px á hæð.</p>
+        {settings.portrait_key ? (
+          <img src={photoUrl(settings.portrait_key)} alt="" width="200" class="settings-portrait" />
+        ) : (
+          <p>Engin mynd hefur verið sett inn.</p>
+        )}
+        <form method="post" action="/admin/settings/portrait" enctype="multipart/form-data" class="stack">
+          <div class="field">
+            <label for="portrait">{settings.portrait_key ? 'Skipta um mynd' : 'Velja mynd'}</label>
+            <input id="portrait" name="portrait" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required />
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">
+              Hlaða upp
+            </button>
+          </div>
+        </form>
+        {settings.portrait_key && (
+          <form method="post" action="/admin/settings/portrait/delete">
+            <button class="btn btn-danger" type="submit">
+              Fjarlægja mynd
+            </button>
+          </form>
+        )}
+      </section>
+
+      <form method="post" action="/admin/settings" class="stack card card-body">
+        <h2>Textar</h2>
+        <LangFields name="portrait_alt" label="Lýsing á myndinni (fyrir skjálesara)" json={settings.portrait_alt_json} help="Til dæmis: Björk brosandi í hjólastól við Gullfoss." />
+        <LangFields name="hero_title" label="Fyrirsögn á forsíðu" json={settings.hero_title_json} />
+        <LangFields name="hero_text" label="Inngangstexti á forsíðu" json={settings.hero_text_json} textarea rows={4} />
+        <LangFields name="bio" label="Stutt kynning (hliðardálkur og fótur)" json={settings.bio_json} textarea rows={3} />
+        <fieldset class="stack">
+          <legend>Samfélagsmiðlar</legend>
+          <p class="help">Heil slóð sem byrjar á https://. Skildu eftir autt til að fela.</p>
+          <div class="field">
+            <label for="instagram_url">Instagram</label>
+            <input id="instagram_url" name="instagram_url" type="url" value={settings.instagram_url} placeholder="https://www.instagram.com/..." />
+          </div>
+          <div class="field">
+            <label for="facebook_url">Facebook</label>
+            <input id="facebook_url" name="facebook_url" type="url" value={settings.facebook_url} placeholder="https://www.facebook.com/..." />
+          </div>
+          <div class="field">
+            <label for="youtube_url">YouTube</label>
+            <input id="youtube_url" name="youtube_url" type="url" value={settings.youtube_url} placeholder="https://www.youtube.com/..." />
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">
+            Vista
           </button>
         </div>
       </form>

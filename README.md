@@ -18,7 +18,7 @@ Alþjóðleg upplýsingaveita um aðgengi fyrir alla: heimurbjarkar.is.
 | `src/index.tsx` | Opinberi vefurinn: forsíða, leit, staðir, ferðasögur, innsending, síður |
 | `src/admin/` | Stjórnborð á `/admin` |
 | `src/i18n/` | Orðabækur fyrir íslensku og ensku |
-| `public/` | CSS og merki |
+| `public/` | CSS og merki, bakað inn í Workerinn (`src/static.ts`) |
 
 Þýddir textar eru geymdir sem JSON (`{"is": "...", "en": "..."}`). Svona er nýju tungumáli bætt við:
 

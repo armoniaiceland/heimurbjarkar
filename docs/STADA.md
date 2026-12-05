@@ -20,11 +20,24 @@ Vefurinn er kominn í **Heimur Bjarkar**-aðganginn (Account ID `7595e033c526c45
 
 ### Eftir
 
-- Tengja heimurbjarkar.is sem custom domain í mælaborðinu: Workers & Pages → heimurbjarkar → Settings → Domains & Routes → Add → Custom domain.
-- Breyta útliti í anda curbfreewithcorylee.com og svipaðra vefja (ósk frá 5. desember).
+- heimurbjarkar.is er tengt sem custom domain (Stefán gerði það í mælaborðinu 5. desember).
+
+## Nýtt útlit: persónulegt ferðablogg (5. desember 2026)
+
+Vefnum var breytt að ósk Stefáns í anda curbfreewithcorylee.com, wheelchairtravel.org og simplyemma.co.uk. Útlitið er eigið, ekki eftirlíking.
+
+- Forsíðan er ferðablogg Bjarkar: kynning með mynd af henni, stórar myndir af nýjustu sögunum, rist af sögum, hliðardálkur með „Um Björk“ og leit, „Hvert hef ég farið?“ eftir löndum og dökkur borði með hvatningu til að senda inn upplýsingar.
+- Staðaleitin er óbreytt en er nú verkfæri undir „Leita að stöðum“.
+- Ný síða `/áfangastaðir` (`/destinations`) og síun ferðasagna eftir landi (`/stories?country=ES`).
+- Ný stjórnborðssíða **Forsíða og Björk** (`/admin/settings`): mynd af Björk, lýsing á myndinni, fyrirsögn og inngangstexti forsíðu, stutt kynning og tenglar á Instagram, Facebook og YouTube. Geymt í töflunni `settings` (migration 0003).
+- Litir: dökkblágrænn (`#0b6170`), næturblár (`#0d2a31`), gulur (`#f4c95d`) og ryðrauður (`#8f3220`). Allir litapör standast WCAG AA. Fyrirsagnaletur er Barlow Condensed (sjálfhýst úr `@fontsource`).
+- axe-core fann engar villur á opinberum síðum (tölva og sími) né á nýju stjórnborðssíðunni.
+
+Textinn efst á forsíðunni og stutta kynningin eru drög sem Björk þarf að fara yfir og breyta á `/admin/settings`.
 
 ## Annað sem bíður
 
+- Mynd af Björk fyrir forsíðuna (sett inn á `/admin/settings`) og fyrstu ferðasögurnar með myndum. Án þeirra er forsíðan hálftóm.
 - Myndir af Björk. Hún sendir skrárnar sjálf, því ekki er hægt að sækja þær af Facebook.
 - Björk fer yfir texta um persónuvernd á `/admin/pages`.
 - Enginn tölvupóstur er á léninu og engin WordPress-uppsetning, svo hvorugt þarf að flytja.

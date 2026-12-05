@@ -1,9 +1,9 @@
 import { raw } from 'hono/html'
 import { dict, formatDate, tr, trLang, type Lang } from '../i18n'
-import type { Reference, SearchQuery } from '../db'
+import type { Destination, Reference, SearchQuery, Settings, StoryRow } from '../db'
 import type { Category, Feature, Page, Photo, PlaceFeature, PlaceRow, Story } from '../types'
 import { formatValue, isStale, photoUrl, renderMarkdown } from '../util'
-import { href } from './layout'
+import { SocialLinks, href } from './layout'
 
 /* ---------- Sameiginlegir hlutar ---------- */
 
@@ -122,46 +122,190 @@ export function PlaceCard({
 
 /* ---------- Forsíða ---------- */
 
+function storyPlace(story: StoryRow, lang: Lang) {
+  return [tr(story.city_name_json, lang), tr(story.country_name_json, lang)].filter(Boolean).join(', ')
+}
+
+/** Mynd af Björk, eða skreyting með upphafsstaf ef engin mynd er komin. */
+function Portrait({ settings, lang, size = 'large' }: { settings: Settings; lang: Lang; size?: 'large' | 'small' }) {
+  if (settings.portrait_key)
+    return (
+      <img
+        class={`portrait portrait-${size}`}
+        src={photoUrl(settings.portrait_key)}
+        alt={tr(settings.portrait_alt_json, lang)}
+        width={size === 'large' ? 480 : 160}
+        height={size === 'large' ? 560 : 160}
+      />
+    )
+  return (
+    <div class={`portrait portrait-${size} portrait-placeholder`} aria-hidden="true">
+      <span>B</span>
+    </div>
+  )
+}
+
 export function HomePage({
   lang,
   refs: ref,
   stories,
   counts,
+  destinations,
+  settings,
 }: {
   lang: Lang
   refs: Reference
-  stories: (Story & { cover_key: string | null })[]
+  stories: StoryRow[]
   counts: Record<string, number>
+  destinations: Destination[]
+  settings: Settings
 }) {
   const t = dict(lang)
+  const featured = stories.filter((s) => s.cover_key).slice(0, 3)
+  const featuredIds = new Set(featured.map((s) => s.id))
+  const latest = stories.filter((s) => !featuredIds.has(s.id)).slice(0, 6)
+  const bio = tr(settings.bio_json, lang)
   return (
     <>
-      <section class="hero">
-        <div class="container">
-          <h1>{t.home.heroTitle}</h1>
-          <p class="lead">{t.home.heroText}</p>
-          <form class="hero-search" action={href(lang, '/places')} method="get" role="search" aria-label={t.search.title}>
-            <div class="field">
-              <label for="hs-country">{t.search.country}</label>
-              <CountrySelect lang={lang} refs={ref} id="hs-country" />
-            </div>
-            <div class="field">
-              <label for="hs-city">{t.search.city}</label>
-              <CitySelect lang={lang} refs={ref} id="hs-city" />
-            </div>
-            <div class="field">
-              <label for="hs-cat">{t.search.category}</label>
-              <CategorySelect lang={lang} cats={ref.categories} id="hs-cat" />
-            </div>
-            <button type="submit" class="btn btn-primary">
-              {t.home.searchCta}
-            </button>
-          </form>
+      <section class="intro" aria-labelledby="intro-h">
+        <div class="container intro-inner">
+          <div class="intro-text">
+            <p class="kicker">{t.home.welcome}</p>
+            <h1 id="intro-h" lang={trLang(settings.hero_title_json, lang)}>
+              {tr(settings.hero_title_json, lang) || t.home.heroTitle}
+            </h1>
+            <p class="intro-lead" lang={trLang(settings.hero_text_json, lang)}>
+              {tr(settings.hero_text_json, lang) || t.home.heroText}
+            </p>
+            <p class="actions">
+              <a class="btn btn-primary btn-lg" href={href(lang, '/stories')}>
+                {t.home.readStories}
+              </a>
+              <a class="btn btn-outline btn-lg" href={href(lang, '/places')}>
+                {t.home.searchCta}
+              </a>
+            </p>
+          </div>
+          <div class="intro-photo">
+            <Portrait settings={settings} lang={lang} />
+          </div>
         </div>
       </section>
 
+      {featured.length > 0 && (
+        <section class="featured" aria-labelledby="featured-h">
+          <h2 id="featured-h" class="visually-hidden">
+            {t.home.featuredLabel}
+          </h2>
+          <ul class={`featured-grid featured-${featured.length}`}>
+            {featured.map((st) => (
+              <li>
+                <article class="featured-item">
+                  <img src={photoUrl(st.cover_key!)} alt="" class="featured-img" />
+                  <div class="featured-overlay">
+                    {storyPlace(st, lang) && <p class="kicker kicker-light">{storyPlace(st, lang)}</p>}
+                    <h3 class="featured-title" lang={trLang(st.title_json, lang)}>
+                      <a href={href(lang, `/stories/${st.slug}`)}>{tr(st.title_json, lang)}</a>
+                    </h3>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div class="container section home-columns">
+        <section aria-labelledby="stories-h" class="home-main">
+          <h2 id="stories-h" class="section-title">
+            <span>{t.home.latestStoriesTitle}</span>
+          </h2>
+          {stories.length === 0 ? (
+            <div class="empty-stories">
+              <p>{t.home.noStoriesYet}</p>
+              <a class="btn btn-primary" href={href(lang, '/places')}>
+                {t.home.searchCta}
+              </a>
+            </div>
+          ) : (
+            <>
+              {latest.length > 0 && (
+                <ul class="story-grid">
+                  {latest.map((st) => (
+                    <li>
+                      <StoryCard lang={lang} story={st} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p class="more-link">
+                <a class="btn btn-outline" href={href(lang, '/stories')}>
+                  {t.home.allStories} →
+                </a>
+              </p>
+            </>
+          )}
+        </section>
+
+        <aside class="home-aside">
+          <div class="aside-box about-box">
+            <h2 id="about-h" class="aside-title">
+              {t.home.aboutTitle}
+            </h2>
+            <Portrait settings={settings} lang={lang} size="small" />
+            {bio && <p lang={trLang(settings.bio_json, lang)}>{bio}</p>}
+            <a href={href(lang, '/about')}>{t.home.aboutLink} →</a>
+            <SocialLinks settings={settings} />
+          </div>
+          <div class="aside-box">
+            <h2 id="find-h" class="aside-title">
+              {t.home.findPlacesTitle}
+            </h2>
+            <form class="aside-search stack" action={href(lang, '/places')} method="get" role="search" aria-labelledby="find-h">
+              <div class="field">
+                <label for="hs-country">{t.search.country}</label>
+                <CountrySelect lang={lang} refs={ref} id="hs-country" />
+              </div>
+              <div class="field">
+                <label for="hs-cat">{t.search.category}</label>
+                <CategorySelect lang={lang} cats={ref.categories} id="hs-cat" />
+              </div>
+              <button type="submit" class="btn btn-primary">
+                {t.home.searchCta}
+              </button>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      {destinations.length > 0 && (
+        <section class="band section" aria-labelledby="dest-h">
+          <div class="container">
+            <h2 id="dest-h" class="section-title">
+              <span>{t.home.destinationsTitle}</span>
+            </h2>
+            <ul class="chip-list">
+              {destinations.map((d) => (
+                <li>
+                  <a class="chip" href={href(lang, `/destinations#${d.code.toLowerCase()}`)}>
+                    {tr(d.name_json, lang)}
+                    <span class="chip-count">{d.stories + d.places}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="more-link">
+              <a href={href(lang, '/destinations')}>{t.home.allDestinations} →</a>
+            </p>
+          </div>
+        </section>
+      )}
+
       <section class="container section" aria-labelledby="cat-h">
-        <h2 id="cat-h">{t.home.categoriesTitle}</h2>
+        <h2 id="cat-h" class="section-title">
+          <span>{t.home.findPlacesTitle}</span>
+        </h2>
+        <p class="section-lead">{t.home.findPlacesText}</p>
         <ul class="category-grid">
           {ref.categories.map((c) => (
             <li>
@@ -174,46 +318,18 @@ export function HomePage({
         </ul>
       </section>
 
-      <section class="band section" aria-labelledby="how-h">
-        <div class="container">
-          <h2 id="how-h">{t.home.howTitle}</h2>
-          <ul class="how-grid">
-            <li>
-              <h3>{t.home.how1Title}</h3>
-              <p>{t.home.how1Text}</p>
-            </li>
-            <li>
-              <h3>{t.home.how2Title}</h3>
-              <p>{t.home.how2Text}</p>
-            </li>
-            <li>
-              <h3>{t.home.how3Title}</h3>
-              <p>{t.home.how3Text}</p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {stories.length > 0 && (
-        <section class="container section" aria-labelledby="stories-h">
-          <h2 id="stories-h">{t.home.latestStoriesTitle}</h2>
-          <ul class="card-grid">
-            {stories.map((s) => (
-              <li>
-                <StoryCard lang={lang} story={s} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section class="container section">
-        <div class="cta-box">
-          <h2>{t.home.contributeTitle}</h2>
-          <p>{t.home.contributeText}</p>
-          <a class="btn btn-primary" href={href(lang, '/submit')}>
-            {t.nav.submit}
-          </a>
+      <section class="mission" aria-labelledby="mission-h">
+        <div class="container mission-inner">
+          <h2 id="mission-h">{t.home.contributeTitle}</h2>
+          <p>{t.home.missionText}</p>
+          <p class="actions">
+            <a class="btn btn-accent btn-lg" href={href(lang, '/submit')}>
+              {t.nav.submit}
+            </a>
+            <a class="btn btn-ghost btn-lg" href={href(lang, '/business')}>
+              {t.nav.business}
+            </a>
+          </p>
         </div>
       </section>
     </>
@@ -507,44 +623,118 @@ export function PlacePage({
 
 /* ---------- Ferðasögur ---------- */
 
-export function StoryCard({ lang, story }: { lang: Lang; story: Story & { cover_key: string | null } }) {
+export function StoryCard({ lang, story, headingLevel = 3 }: { lang: Lang; story: StoryRow; headingLevel?: 2 | 3 }) {
   const t = dict(lang)
+  const H = headingLevel === 2 ? 'h2' : 'h3'
+  const where = storyPlace(story, lang)
   return (
-    <article class="card">
-      {story.cover_key && <img src={photoUrl(story.cover_key)} alt="" loading="lazy" class="card-img" />}
-      <div class="card-body">
-        <h3 class="card-title" lang={trLang(story.title_json, lang)}>
+    <article class="story-card">
+      {story.cover_key ? (
+        <img src={photoUrl(story.cover_key)} alt="" loading="lazy" class="story-card-img" />
+      ) : (
+        <div class="story-card-img story-card-noimg" aria-hidden="true" />
+      )}
+      <div class="story-card-body">
+        {where && <p class="kicker">{where}</p>}
+        <H class="story-card-title" lang={trLang(story.title_json, lang)}>
           <a href={href(lang, `/stories/${story.slug}`)}>{tr(story.title_json, lang)}</a>
-        </h3>
+        </H>
         {story.published_at && (
-          <p class="card-meta">
-            {t.stories.published}: {formatDate(story.published_at, lang)}
+          <p class="story-card-date">
+            <time datetime={story.published_at.slice(0, 10)}>{formatDate(story.published_at, lang)}</time>
           </p>
         )}
         <p lang={trLang(story.excerpt_json, lang)}>{tr(story.excerpt_json, lang)}</p>
+        <p class="read-more" aria-hidden="true">
+          {t.stories.readMoreShort} →
+        </p>
       </div>
     </article>
   )
 }
 
-export function StoriesPage({ lang, stories }: { lang: Lang; stories: (Story & { cover_key: string | null })[] }) {
+export function StoriesPage({
+  lang,
+  stories,
+  countryName,
+}: {
+  lang: Lang
+  stories: StoryRow[]
+  /** Nafn lands ef listinn er síaður eftir landi */
+  countryName?: string
+}) {
   const t = dict(lang)
   return (
-    <div class="container section">
-      <h1>{t.stories.title}</h1>
-      <p class="lead">{t.stories.intro}</p>
-      {stories.length === 0 ? (
-        <p>{t.stories.none}</p>
-      ) : (
-        <ul class="card-grid">
-          {stories.map((s) => (
-            <li>
-              <StoryCard lang={lang} story={s} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <>
+      <div class="page-head">
+        <div class="container">
+          <h1>{countryName ? `${t.stories.filteredBy} ${countryName}` : t.stories.title}</h1>
+          <p class="lead">{t.stories.intro}</p>
+          {countryName && (
+            <p>
+              <a href={href(lang, '/stories')}>{t.stories.showAll}</a>
+            </p>
+          )}
+        </div>
+      </div>
+      <div class="container section">
+        {stories.length === 0 ? (
+          <p class="empty-stories">{t.stories.none}</p>
+        ) : (
+          <ul class="story-grid story-grid-wide">
+            {stories.map((s) => (
+              <li>
+                <StoryCard lang={lang} story={s} headingLevel={2} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  )
+}
+
+export function DestinationsPage({ lang, destinations }: { lang: Lang; destinations: Destination[] }) {
+  const t = dict(lang)
+  const d = t.destinations
+  return (
+    <>
+      <div class="page-head">
+        <div class="container">
+          <h1>{d.title}</h1>
+          <p class="lead">{d.intro}</p>
+        </div>
+      </div>
+      <div class="container section">
+        {destinations.length === 0 ? (
+          <p class="empty-stories">{d.none}</p>
+        ) : (
+          <ul class="destination-grid">
+            {destinations.map((co) => (
+              <li id={co.code.toLowerCase()} class="destination">
+                <h2>{tr(co.name_json, lang)}</h2>
+                <p class="destination-counts">
+                  {co.stories > 0 && <a href={href(lang, `/stories?country=${co.code}`)}>{d.stories(co.stories)}</a>}
+                  {co.stories > 0 && co.places > 0 && ' · '}
+                  {co.places > 0 && <a href={href(lang, `/places?country=${co.code}`)}>{d.places(co.places)}</a>}
+                </p>
+                <ul class="destination-cities">
+                  {co.cities.map((ci) => (
+                    <li>
+                      {ci.places > 0 ? (
+                        <a href={href(lang, `/places?city=${ci.slug}`)}>{tr(ci.name_json, lang)}</a>
+                      ) : (
+                        tr(ci.name_json, lang)
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
   )
 }
 
