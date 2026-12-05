@@ -13,7 +13,7 @@ Alþjóðleg upplýsingaveita um aðgengi fyrir alla: heimurbjarkar.is.
 
 | Slóð | Efni |
 | --- | --- |
-| `db/migrations/` | Gagnagrunnsskema og grunngögn: flokkar, 41 aðgengisþáttur, lönd, borgir og fastar síður |
+| `db/migrations/` | Gagnagrunnsskema og grunngögn: flokkar, 42 aðgengisþættir, lönd, borgir og fastar síður |
 | `db/seed.sql` | Skálduð sýnigögn, aðeins fyrir staðbundna þróun |
 | `src/index.tsx` | Opinberi vefurinn: forsíða, leit, staðir, ferðasögur, innsending, síður |
 | `src/admin/` | Stjórnborð á `/admin` |
