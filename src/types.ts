@@ -3,7 +3,6 @@ import type { Lang } from './i18n'
 export type Bindings = {
   DB: D1Database
   MEDIA: R2Bucket
-  ASSETS: Fetcher
   SITE_URL: string
   NOTIFY_EMAIL: string
   MAIL_FROM: string

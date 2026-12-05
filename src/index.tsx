@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception'
 import { secureHeaders } from 'hono/secure-headers'
 import { DEFAULT_LANG, dict, isLang, tr, type Lang } from './i18n'
 import type { Env } from './types'
@@ -27,6 +28,7 @@ import {
 import { SUBMISSION_KINDS, SubmitPage, ThanksPage, type SubmitValues } from './views/submit'
 import { admin } from './admin/routes'
 import { notifyNewSubmission } from './mail'
+import { serveStatic } from './static'
 
 const app = new Hono<Env>()
 
@@ -45,6 +47,7 @@ app.use(
   }),
 )
 
+serveStatic(app)
 app.route('/admin', admin)
 
 /* Myndir sem hafa verið samþykktar til birtingar (forskeyti public/) */
@@ -312,6 +315,8 @@ app.notFound((c) => {
 })
 
 app.onError((err, c) => {
+  // Til dæmis 403 frá CSRF-vörn: skila réttum stöðukóða en ekki 500
+  if (err instanceof HTTPException) return err.getResponse()
   console.error(err)
   return c.text('Villa kom upp / An error occurred', 500)
 })

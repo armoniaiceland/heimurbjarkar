@@ -1,15 +1,16 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "heimurbjarkar",
+  "account_id": "7595e033c526c45dbfdcc9c2492fbbfe",
   "main": "src/index.tsx",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // styles.css og favicon.svg eru bakaðar inn í Workerinn (sjá src/static.ts)
+  "rules": [{ "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true }],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "heimurbjarkar",
-      // Skipt út fyrir raunverulegt auðkenni eftir `wrangler d1 create heimurbjarkar`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "151c5100-c817-493c-8a2a-206cea174303",
       "migrations_dir": "db/migrations"
     }
   ],
